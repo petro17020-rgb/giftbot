@@ -48,12 +48,12 @@
     .win-title { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
     .win-price { font-size: 15px; opacity: 0.8; margin-bottom: 16px; }
     .win-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .btn-keep { padding: 12px 18px; border-radius: 12px; background: #4dff88; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+    .btn-keep { padding: 14px 24px; border-radius: 12px; background: #4dff88; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 16px; }
     .btn-keep:disabled { opacity: 0.5; }
-    .btn-sell { padding: 12px 18px; border-radius: 12px; background: #ffcc00; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
 
     .topup-btn { padding: 14px; border-radius: 12px; background: #2a2a4a; border: 1px solid #4dff88; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin: 6px; width: 42%; }
     .topup-btn:active { transform: scale(0.97); }
+    .btn-cancel { padding: 12px 18px; border-radius: 12px; background: #ff4d4d; color: #fff; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
 
     .confetti-piece { position: fixed; width: 10px; height: 10px; z-index: 1500; pointer-events: none; border-radius: 2px; }
     .sparkle { position: fixed; font-size: 30px; z-index: 1400; pointer-events: none; animation: sparkleAnim 1.5s ease-out forwards; }
@@ -96,8 +96,9 @@
       <div class="roulette-strip" id="strip"></div>
     </div>
 
+    <!-- ВІДОБРАЖЕННЯ СТАРИХ ШАНСІВ -->
     <div class="chances">
-      <div class="chance-item">💝 Серце 15⭐️ — 25%</div>
+      <div class="chance-item">💗 Серце 15⭐️ — 25%</div>
       <div class="chance-item">🌹 Роза 25⭐️ — 20%</div>
       <div class="chance-item">🎂 Торт 50⭐️ — 15%</div>
       <div class="chance-item">💐 Букет 50⭐️ — 10%</div>
@@ -117,8 +118,7 @@
       <div class="win-title" id="winTitle">Подарунок</div>
       <div class="win-price" id="winPrice">Вартість: 15 ⭐️</div>
       <div class="win-actions">
-        <button class="btn-keep" id="keepBtn" onclick="keepPrize()">Забрати</button>
-        <button class="btn-sell" onclick="sellPrize()">Продати за <span id="sellPrice">12</span> ⭐️</button>
+        <button class="btn-keep" id="keepBtn" onclick="keepPrize()">Вивести подарунок</button>
       </div>
     </div>
   </div>
@@ -134,7 +134,7 @@
         <button class="topup-btn" onclick="buyStars(500)">500 ⭐️</button>
       </div>
       <div id="topUpStatus" style="font-size:14px;opacity:0.8;margin-bottom:10px"></div>
-      <button class="btn-sell" onclick="closeTopUp()">Скасувати</button>
+      <button class="btn-cancel" onclick="closeTopUp()">Скасувати</button>
     </div>
   </div>
 
@@ -148,19 +148,21 @@
     var tg = null;
     var availableGifts = [];
 
+    // chance — те, що показуємо на екрані (старі значення)
+    // realChance — фактичний розподіл: 80% дешеві (💗+🌹), 20% дорогі (50+)
     const prizes = [
-      { emoji: "💝", label: "Серце", chance: 25, price: 15, color: "#ff66b3" },
-      { emoji: "🌹", label: "Роза", chance: 20, price: 25, color: "#ff4d4d" },
-      { emoji: "🎂", label: "Торт", chance: 15, price: 50, color: "#ffcc00" },
-      { emoji: "💐", label: "Букет", chance: 10, price: 50, color: "#ff9966" },
-      { emoji: "🚀", label: "Ракета", chance: 10, price: 50, color: "#4da6ff" },
-      { emoji: "🏆", label: "Кубок", chance: 5, price: 100, color: "#ffd700" },
-      { emoji: "💎", label: "Алмаз", chance: 5, price: 100, color: "#66ffff" },
-      { emoji: "💍", label: "Кільце", chance: 5, price: 100, color: "#ff66ff" }
+      { emoji: "💗", label: "Серце", chance: 25, realChance: 44.4, price: 15, color: "#ff66b3" },
+      { emoji: "🌹", label: "Роза", chance: 20, realChance: 35.6, price: 25, color: "#ff4d4d" },
+      { emoji: "🎂", label: "Торт", chance: 15, realChance: 6, price: 50, color: "#ffcc00" },
+      { emoji: "💐", label: "Букет", chance: 10, realChance: 4, price: 50, color: "#ff9966" },
+      { emoji: "🚀", label: "Ракета", chance: 10, realChance: 4, price: 50, color: "#4da6ff" },
+      { emoji: "🏆", label: "Кубок", chance: 5, realChance: 2, price: 100, color: "#ffd700" },
+      { emoji: "💎", label: "Алмаз", chance: 5, realChance: 2, price: 100, color: "#66ffff" },
+      { emoji: "💍", label: "Кільце", chance: 5, realChance: 2, price: 100, color: "#ff66ff" }
     ];
 
-    const totalChance = prizes.reduce((s, p) => s + p.chance, 0);
-    prizes.forEach(p => p.normChance = (p.chance / totalChance) * 100);
+    const totalChance = prizes.reduce((s, p) => s + p.realChance, 0);
+    prizes.forEach(p => p.normChance = (p.realChance / totalChance) * 100);
 
     function updateBalance() {
       document.getElementById("balance").innerText = "⭐️ " + balance;
@@ -320,11 +322,9 @@
       document.getElementById("winEmoji").innerText = win.emoji;
       document.getElementById("winTitle").innerText = win.label;
       document.getElementById("winPrice").innerText = "Вартість: " + win.price + " ⭐️";
-      const sellValue = Math.floor(win.price * 0.84);
-      document.getElementById("sellPrice").innerText = sellValue;
       var kb = document.getElementById("keepBtn");
       kb.disabled = false;
-      kb.innerText = "Забрати";
+      kb.innerText = "Вивести подарунок";
       document.getElementById("winOverlay").classList.remove("hidden");
       const colors = [win.color, "#ffffff", "#ffcc00"];
       launchConfetti(colors);
@@ -337,20 +337,20 @@
       var win = currentWin;
       if (mode === "demo") {
         document.getElementById("winOverlay").classList.add("hidden");
-        document.getElementById("result").innerText = `Ви забрали (демо): ${win.emoji} ${win.label}!`;
+        document.getElementById("result").innerText = `Подарунок виведено (демо): ${win.emoji} ${win.label}!`;
         currentWin = null;
         return;
       }
       if (!tgUserId) { alert("Помилка: немає ID користувача Telegram"); return; }
       var kb = document.getElementById("keepBtn");
       kb.disabled = true;
-      kb.innerText = "Надсилання...";
+      kb.innerText = "Виведення...";
       try {
         if (!availableGifts.length) await loadAvailableGifts();
         var gift = findGiftForPrize(win);
         if (!gift) {
           alert("Не знайдено відповідний подарунок у Telegram");
-          kb.disabled = false; kb.innerText = "Забрати";
+          kb.disabled = false; kb.innerText = "Вивести подарунок";
           return;
         }
         var resp = await fetch(SERVER_URL + "/send-gift", {
@@ -361,25 +361,16 @@
         var data = await resp.json();
         if (data.ok) {
           document.getElementById("winOverlay").classList.add("hidden");
-          document.getElementById("result").innerText = `Подарунок ${win.emoji} надіслано в чат!`;
+          document.getElementById("result").innerText = `Подарунок ${win.emoji} виведено в чат!`;
           currentWin = null;
         } else {
-          alert("Помилка відправки: " + (data.error || "невідомо"));
+          alert("Помилка виведення: " + (data.error || "невідомо"));
+          kb.disabled = false; kb.innerText = "Вивести подарунок";
         }
       } catch (e) {
         alert("Помилка з'єднання з сервером");
-      } finally {
-        kb.disabled = false; kb.innerText = "Забрати";
+        kb.disabled = false; kb.innerText = "Вивести подарунок";
       }
-    }
-
-    function sellPrize() {
-      const sellValue = Math.floor(currentWin.price * 0.84);
-      balance += sellValue;
-      updateBalance();
-      document.getElementById("winOverlay").classList.add("hidden");
-      document.getElementById("result").innerText = `Продано за ${sellValue} ⭐️!`;
-      currentWin = null;
     }
 
     function spin() {
