@@ -1,133 +1,252 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Random Gift</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-body{background:#0f0f1a;color:#fff;font-family:sans-serif;text-align:center;padding:20px;overflow-x:hidden}
-h1{font-size:26px;margin-bottom:10px}
-#user{font-size:16px;opacity:0.8;margin-bottom:20px}
-.roulette-container{position:relative;width:100%;max-width:420px;margin:0 auto 20px;overflow:hidden;border-radius:12px;background:#1a1a2e;padding:10px 0;box-shadow:0 0 20px rgba(255,204,0,0.15)}
-.roulette-strip{display:flex;transition:transform 5s cubic-bezier(0.15,0.95,0.25,1);will-change:transform}
-.roulette-item{min-width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid #2a2a4a;font-size:14px;gap:6px}
-.roulette-item .emoji{font-size:40px}
-.roulette-item .label{font-size:12px;opacity:0.8}
-.roulette-pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:3px;height:100%;background:#ffcc00;box-shadow:0 0 10px #ffcc00;z-index:10}
-.roulette-pointer::before{content:'';position:absolute;top:-5px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #ffcc00}
-.chances{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px;margin:0 auto 20px;font-size:13px}
-.chance-item{background:#1a1a2e;padding:6px 10px;border-radius:8px;border:1px solid #2a2a4a}
-button{padding:15px 30px;font-size:18px;border-radius:12px;background:#ffcc00;border:none;color:#000;font-weight:bold;cursor:pointer;transition:0.2s}
-button:active{transform:scale(0.97)}
-button:disabled{opacity:0.5;cursor:not-allowed}
-#result{margin-top:20px;font-size:20px;min-height:30px;font-weight:bold}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Gift</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f0f1a;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    h1 { font-size: 26px; margin-bottom: 10px; }
+    .profile {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 420px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+    .profile .name { font-weight: bold; }
+    .profile .balance { color: #ffcc00; font-weight: bold; }
+    .roulette-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto 20px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #1a1a2e;
+      padding: 10px 0;
+      box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    }
+    .roulette-strip {
+      display: flex;
+      transition: transform 5s cubic-bezier(0.15, 0.95, 0.25, 1);
+      will-change: transform;
+    }
+    .roulette-item {
+      min-width: 120px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid #2a2a4a;
+      font-size: 14px;
+      gap: 6px;
+    }
+    .roulette-item .emoji { font-size: 40px; }
+    .roulette-item .label { font-size: 12px; opacity: 0.8; }
+    .roulette-pointer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 100%;
+      background: #ffcc00;
+      box-shadow: 0 0 10px #ffcc00;
+      z-index: 10;
+    }
+    .roulette-pointer::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid #ffcc00;
+    }
+    .chances {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 420px;
+      margin: 0 auto 20px;
+      font-size: 13px;
+    }
+    .chance-item {
+      background: #1a1a2e;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #2a2a4a;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 12px;
+      background: #ffcc00;
+      border: none;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      min-height: 30px;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-<h1>🎰 Random Gift</h1>
-<p id="user">Завантаження...</p>
+  <h1>🎰 Random Gift</h1>
 
-<div class="roulette-container">
-<div class="roulette-pointer"></div>
-<div class="roulette-strip" id="strip"></div>
-</div>
+  <div class="profile">
+    <div>
+      <div class="name" id="user">Завантаження...</div>
+      <div style="font-size:12px;opacity:0.7">Demo Coins (невивідні)</div>
+    </div>
+    <div class="balance" id="balance">🪙 1000</div>
+  </div>
 
-<div class="chances">
-<div class="chance-item">💗 Серце — 15 ⭐️ (40%)</div>
-<div class="chance-item">🌹 Роза — 25 ⭐️ (33%)</div>
-<div class="chance-item">🎁 Букет/Торт/Ракета — 50 ⭐️ (22%)</div>
-<div class="chance-item">🏆 Кубок/Алмаз/Кільце — 4%</div>
-</div>
+  <div class="roulette-container">
+    <div class="roulette-pointer"></div>
+    <div class="roulette-strip" id="strip"></div>
+  </div>
 
-<button id="spinBtn" onclick="spin()">Крутити за 15 ⭐️</button>
-<div id="result"></div>
+  <div class="chances">
+    <div class="chance-item">🎁 45%</div>
+    <div class="chance-item">💗 20%</div>
+    <div class="chance-item">🌹 15%</div>
+    <div class="chance-item">🎂 9%</div>
+    <div class="chance-item">💐 6%</div>
+    <div class="chance-item">🚀 3%</div>
+    <div class="chance-item">🏆 1.5%</div>
+    <div class="chance-item">💎 0.4%</div>
+    <div class="chance-item">💍 0.1%</div>
+  </div>
 
-<script>
-var prizes=[
-{emoji:"🎁",label:"Подарунок",chance:40},
-{emoji:"💗",label:"Серце",chance:20},
-{emoji:"🌹",label:"Роза",chance:15},
-{emoji:"🎂",label:"Торт",chance:10},
-{emoji:"💐",label:"Букет",chance:7},
-{emoji:"🚀",label:"Ракета",chance:5},
-{emoji:"🏆",label:"Кубок",chance:2},
-{emoji:"💎",label:"Алмаз",chance:0.8},
-{emoji:"💍",label:"Кільце",chance:0.2}
-];
+  <button id="spinBtn" onclick="spin()">Крутити за 15 🪙</button>
+  <div id="result"></div>
 
-var totalChance=0;
-for(var i=0;i<prizes.length;i++){totalChance+=prizes[i].chance;}
-for(var i=0;i<prizes.length;i++){prizes[i].normChance=(prizes[i].chance/totalChance)*100;}
+  <script>
+    var balance = 1000;
 
-function getRandomPrize(){
-var r=Math.random()*100;
-var acc=0;
-for(var i=0;i<prizes.length;i++){
-acc+=prizes[i].normChance;
-if(r<=acc){return prizes[i];}
-}
-return prizes[0];
-}
+    const prizes = [
+      { emoji: "🎁", label: "Подарунок", chance: 45 },
+      { emoji: "💗", label: "Серце", chance: 20 },
+      { emoji: "🌹", label: "Роза", chance: 15 },
+      { emoji: "🎂", label: "Торт", chance: 9 },
+      { emoji: "💐", label: "Букет", chance: 6 },
+      { emoji: "🚀", label: "Ракета", chance: 3 },
+      { emoji: "🏆", label: "Кубок", chance: 1.5 },
+      { emoji: "💎", label: "Алмаз", chance: 0.4 },
+      { emoji: "💍", label: "Кільце", chance: 0.1 }
+    ];
 
-function buildStrip(){
-var strip=document.getElementById("strip");
-strip.innerHTML="";
-for(var i=0;i<60;i++){
-var p=prizes[Math.floor(Math.random()*prizes.length)];
-var div=document.createElement("div");
-div.className="roulette-item";
-div.innerHTML="<span class='emoji'>"+p.emoji+"</span><span class='label'>"+p.label+"</span>";
-strip.appendChild(div);
-}
-}
+    const totalChance = prizes.reduce((s, p) => s + p.chance, 0);
+    prizes.forEach(p => p.normChance = (p.chance / totalChance) * 100);
 
-function spin(){
-var btn=document.getElementById("spinBtn");
-var resultEl=document.getElementById("result");
-var strip=document.getElementById("strip");
-btn.disabled=true;
-resultEl.innerText="";
+    function updateBalance() {
+      document.getElementById("balance").innerText = "🪙 " + balance;
+    }
 
-var win=getRandomPrize();
-buildStrip();
-var winDiv=document.createElement("div");
-winDiv.className="roulette-item";
-winDiv.innerHTML="<span class='emoji'>"+win.emoji+"</span><span class='label'>"+win.label+"</span>";
-strip.insertBefore(winDiv,strip.children[50]);
+    function getRandomPrize() {
+      const r = Math.random() * 100;
+      let acc = 0;
+      for (const p of prizes) {
+        acc += p.normChance;
+        if (r <= acc) return p;
+      }
+      return prizes[0];
+    }
 
-var itemWidth=120;
-var containerWidth=document.querySelector(".roulette-container").clientWidth;
-var targetX=50*itemWidth-(containerWidth/2-itemWidth/2);
+    function buildStrip() {
+      const strip = document.getElementById("strip");
+      strip.innerHTML = "";
+      for (let i = 0; i < 60; i++) {
+        const p = prizes[Math.floor(Math.random() * prizes.length)];
+        const div = document.createElement("div");
+        div.className = "roulette-item";
+        div.innerHTML = `<span class="emoji">${p.emoji}</span><span class="label">${p.label}</span>`;
+        strip.appendChild(div);
+      }
+    }
 
-strip.style.transition="none";
-strip.style.transform="translateX(0)";
-strip.offsetHeight;
+    function spin() {
+      const btn = document.getElementById("spinBtn");
+      const resultEl = document.getElementById("result");
+      const strip = document.getElementById("strip");
 
-strip.style.transition="transform 5s cubic-bezier(0.15,0.95,0.25,1)";
-strip.style.transform="translateX(-"+targetX+"px)";
+      if (balance < 15) {
+        alert("Недостатньо Demo Coins!");
+        return;
+      }
+      balance -= 15;
+      updateBalance();
 
-setTimeout(function(){
-resultEl.innerText="Ви виграли: "+win.emoji+" "+win.label+"!";
-btn.disabled=false;
-},5200);
-}
+      btn.disabled = true;
+      resultEl.innerText = "";
 
-function start(){
-var tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){
-tg.ready();
-tg.expand();
-var user=tg.initDataUnsafe&&tg.initDataUnsafe.user;
-document.getElementById("user").innerText=user?"Привіт, "+user.first_name+"!":"Гість (дані не передані)";
-}else{
-document.getElementById("user").innerText="Гість (Telegram не завантажився)";
-}
-buildStrip();
-}
+      const win = getRandomPrize();
+      buildStrip();
+      const winDiv = document.createElement("div");
+      winDiv.className = "roulette-item";
+      winDiv.innerHTML = `<span class="emoji">${win.emoji}</span><span class="label">${win.label}</span>`;
+      strip.insertBefore(winDiv, strip.children[50]);
 
-window.onload=start;
-setTimeout(start,1000);
-</script>
+      const itemWidth = 120;
+      const containerWidth = document.querySelector(".roulette-container").clientWidth;
+      const targetX = 50 * itemWidth - (containerWidth / 2 - itemWidth / 2);
+
+      strip.style.transition = "none";
+      strip.style.transform = "translateX(0)";
+      strip.offsetHeight;
+
+      strip.style.transition = "transform 5s cubic-bezier(0.15, 0.95, 0.25, 1)";
+      strip.style.transform = `translateX(-${targetX}px)`;
+
+      setTimeout(() => {
+        resultEl.innerText = `Ви виграли: ${win.emoji} ${win.label}!`;
+        btn.disabled = false;
+      }, 5200);
+    }
+
+    function start() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        document.getElementById("user").innerText =
+          user ? `Привіт, ${user.first_name}!` : "Гість (дані не передані)";
+      } else {
+        document.getElementById("user").innerText = "Гість (Telegram не завантажився)";
+      }
+      updateBalance();
+      buildStrip();
+    }
+
+    window.onload = start;
+    setTimeout(start, 1000);
+  </script>
 </body>
 </html>
