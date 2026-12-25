@@ -16,150 +16,57 @@
       overflow-x: hidden;
     }
     h1 { font-size: 26px; margin-bottom: 10px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
 
-    .mode-screen {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      max-width: 420px;
-      margin: 40px auto;
-    }
-    .mode-btn {
-      padding: 24px 20px;
-      font-size: 20px;
-      border-radius: 16px;
-      background: #1a1a2e;
-      border: 2px solid #2a2a4a;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .mode-screen { display: flex; flex-direction: column; gap: 16px; max-width: 420px; margin: 40px auto; }
+    .mode-btn { padding: 24px 20px; font-size: 20px; border-radius: 16px; background: #1a1a2e; border: 2px solid #2a2a4a; color: #fff; font-weight: bold; cursor: pointer; }
     .mode-btn:active { transform: scale(0.97); }
     .mode-btn.demo { border-color: #ffcc00; }
     .mode-btn.real { border-color: #4dff88; }
     .mode-sub { font-size: 13px; opacity: 0.7; margin-top: 6px; font-weight: normal; }
 
-    .profile {
-      background: #1a1a2e;
-      border: 1px solid #2a2a4a;
-      border-radius: 12px;
-      padding: 12px;
-      max-width: 420px;
-      margin: 0 auto 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-    }
+    .profile { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 12px; max-width: 420px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
     .profile .name { font-weight: bold; }
     .profile .balance { color: #ffcc00; font-weight: bold; font-size: 18px; }
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .small-btn {
-      padding: 8px 12px;
-      font-size: 12px;
-      border-radius: 10px;
-      background: #2a2a4a;
-      border: 1px solid #3a3a6a;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .small-btn { padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #2a2a4a; border: 1px solid #3a3a6a; color: #fff; font-weight: bold; cursor: pointer; }
     .small-btn:active { transform: scale(0.97); }
 
-    .roulette-container {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto 20px;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #1a1a2e;
-      padding: 10px 0;
-      box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
-    }
-    .roulette-strip {
-      display: flex;
-      transition: transform 5s cubic-bezier(0.15, 0.95, 0.25, 1);
-      will-change: transform;
-    }
-    .roulette-item {
-      min-width: 120px;
-      height: 120px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-right: 1px solid #2a2a4a;
-      font-size: 14px;
-      gap: 6px;
-    }
+    .roulette-container { position: relative; width: 100%; max-width: 420px; margin: 0 auto 20px; overflow: hidden; border-radius: 12px; background: #1a1a2e; padding: 10px 0; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
+    .roulette-strip { display: flex; transition: transform 5s cubic-bezier(0.15, 0.95, 0.25, 1); will-change: transform; }
+    .roulette-item { min-width: 120px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #2a2a4a; font-size: 14px; gap: 6px; }
     .roulette-item .emoji { font-size: 40px; }
     .roulette-item .label { font-size: 12px; opacity: 0.8; }
-    .roulette-pointer {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 3px;
-      height: 100%;
-      background: #ffcc00;
-      box-shadow: 0 0 10px #ffcc00;
-      z-index: 10;
-    }
-    .roulette-pointer::before {
-      content: '';
-      position: absolute;
-      top: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-top: 10px solid #ffcc00;
-    }
-    .chances {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      max-width: 420px;
-      margin: 0 auto 20px;
-      font-size: 13px;
-    }
-    .chance-item {
-      background: #1a1a2e;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #2a2a4a;
-    }
-    button.spin {
-      padding: 15px 30px;
-      font-size: 18px;
-      border-radius: 12px;
-      background: #ffcc00;
-      border: none;
-      color: #000;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
+    .roulette-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 3px; height: 100%; background: #ffcc00; box-shadow: 0 0 10px #ffcc00; z-index: 10; }
+    .roulette-pointer::before { content: ''; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #ffcc00; }
+
+    .chances { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; margin: 0 auto 20px; font-size: 13px; }
+    .chance-item { background: #1a1a2e; padding: 6px 10px; border-radius: 8px; border: 1px solid #2a2a4a; }
+
+    button.spin { padding: 15px 30px; font-size: 18px; border-radius: 12px; background: #ffcc00; border: none; color: #000; font-weight: bold; cursor: pointer; transition: 0.2s; }
     button.spin:active { transform: scale(0.97); }
     button.spin:disabled { opacity: 0.5; cursor: not-allowed; }
-    #result {
-      margin-top: 20px;
-      font-size: 20px;
-      min-height: 30px;
-      font-weight: bold;
-    }
+    #result { margin-top: 20px; font-size: 20px; min-height: 30px; font-weight: bold; }
+
+    .win-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .win-card { background: #1a1a2e; border: 2px solid #ffcc00; border-radius: 20px; padding: 24px 20px; max-width: 340px; width: 90%; box-shadow: 0 0 40px rgba(255,204,0,0.5); animation: winPop 0.4s ease-out; }
+    @keyframes winPop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .win-emoji { font-size: 80px; margin-bottom: 10px; }
+    .win-title { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
+    .win-price { font-size: 15px; opacity: 0.8; margin-bottom: 16px; }
+    .win-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-keep { padding: 12px 18px; border-radius: 12px; background: #4dff88; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+    .btn-sell { padding: 12px 18px; border-radius: 12px; background: #ffcc00; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+
+    .confetti-piece { position: fixed; width: 10px; height: 10px; z-index: 1500; pointer-events: none; border-radius: 2px; }
+    .sparkle { position: fixed; font-size: 30px; z-index: 1400; pointer-events: none; animation: sparkleAnim 1.5s ease-out forwards; }
+    @keyframes sparkleAnim { 0% { transform: scale(0) rotate(0deg); opacity: 1; } 100% { transform: scale(2) rotate(360deg); opacity: 0; } }
+    .glow-ring { position: fixed; top: 50%; left: 50%; width: 150px; height: 150px; border-radius: 50%; border: 4px solid #ffcc00; transform: translate(-50%, -50%) scale(0.5); opacity: 0; z-index: 1300; pointer-events: none; animation: glowRingAnim 1.2s ease-out forwards; }
+    @keyframes glowRingAnim { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; } }
   </style>
 </head>
 <body>
 
-  <!-- ЕКРАН ВИБОРУ РЕЖИМУ -->
   <div id="modeScreen">
     <h1>🎰 Random Gift</h1>
     <div class="mode-screen">
@@ -174,10 +81,8 @@
     </div>
   </div>
 
-  <!-- ОСНОВНИЙ ЕКРАН -->
   <div id="gameScreen" class="hidden">
     <h1>🎰 Random Gift</h1>
-
     <div class="profile">
       <div>
         <div class="name" id="user">Завантаження...</div>
@@ -195,36 +100,47 @@
     </div>
 
     <div class="chances">
-      <div class="chance-item">🎁 45%</div>
-      <div class="chance-item">💗 20%</div>
-      <div class="chance-item">🌹 15%</div>
-      <div class="chance-item">🎂 9%</div>
-      <div class="chance-item">💐 6%</div>
-      <div class="chance-item">🚀 3%</div>
-      <div class="chance-item">🏆 1.5%</div>
-      <div class="chance-item">💎 0.4%</div>
-      <div class="chance-item">💍 0.1%</div>
+      <div class="chance-item">💗 Серце 15⭐️ — 25%</div>
+      <div class="chance-item">🌹 Роза 25⭐️ — 20%</div>
+      <div class="chance-item">🎂 Торт 50⭐️ — 15%</div>
+      <div class="chance-item">💐 Букет 50⭐️ — 10%</div>
+      <div class="chance-item">🚀 Ракета 50⭐️ — 10%</div>
+      <div class="chance-item">🏆 Кубок 100⭐️ — 5%</div>
+      <div class="chance-item">💎 Алмаз 100⭐️ — 5%</div>
+      <div class="chance-item">💍 Кільце 100⭐️ — 5%</div>
     </div>
 
     <button class="spin" id="spinBtn" onclick="spin()">Крутити за 40 ⭐️</button>
     <div id="result"></div>
   </div>
 
+  <div id="winOverlay" class="win-overlay hidden">
+    <div class="win-card">
+      <div class="win-emoji" id="winEmoji">🎁</div>
+      <div class="win-title" id="winTitle">Подарунок</div>
+      <div class="win-price" id="winPrice">Вартість: 15 ⭐️</div>
+      <div class="win-actions">
+        <button class="btn-keep" onclick="keepPrize()">Забрати</button>
+        <button class="btn-sell" onclick="sellPrize()">Продати за <span id="sellPrice">12</span> ⭐️</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     var balance = 0;
     var mode = "demo";
     var SPIN_COST = 40;
+    var currentWin = null;
 
     const prizes = [
-      { emoji: "🎁", label: "Подарунок", chance: 45 },
-      { emoji: "💗", label: "Серце", chance: 20 },
-      { emoji: "🌹", label: "Роза", chance: 15 },
-      { emoji: "🎂", label: "Торт", chance: 9 },
-      { emoji: "💐", label: "Букет", chance: 6 },
-      { emoji: "🚀", label: "Ракета", chance: 3 },
-      { emoji: "🏆", label: "Кубок", chance: 1.5 },
-      { emoji: "💎", label: "Алмаз", chance: 0.4 },
-      { emoji: "💍", label: "Кільце", chance: 0.1 }
+      { emoji: "💗", label: "Серце", chance: 25, price: 15, color: "#ff66b3" },
+      { emoji: "🌹", label: "Роза", chance: 20, price: 25, color: "#ff4d4d" },
+      { emoji: "🎂", label: "Торт", chance: 15, price: 50, color: "#ffcc00" },
+      { emoji: "💐", label: "Букет", chance: 10, price: 50, color: "#ff9966" },
+      { emoji: "🚀", label: "Ракета", chance: 10, price: 50, color: "#4da6ff" },
+      { emoji: "🏆", label: "Кубок", chance: 5, price: 100, color: "#ffd700" },
+      { emoji: "💎", label: "Алмаз", chance: 5, price: 100, color: "#66ffff" },
+      { emoji: "💍", label: "Кільце", chance: 5, price: 100, color: "#ff66ff" }
     ];
 
     const totalChance = prizes.reduce((s, p) => s + p.chance, 0);
@@ -275,6 +191,75 @@
       }
     }
 
+    function launchConfetti(colors) {
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.top = "-10px";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.transform = `rotate(${Math.random()*360}deg)`;
+        piece.style.transition = `transform ${1 + Math.random()*2}s ease-out, top ${1.5 + Math.random()*1.5}s ease-in`;
+        document.body.appendChild(piece);
+        setTimeout(() => {
+          piece.style.top = "100vh";
+          piece.style.transform = `rotate(${Math.random()*720}deg)`;
+        }, 10);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    function launchSparkles(color) {
+      for (let i = 0; i < 25; i++) {
+        const sp = document.createElement("div");
+        sp.className = "sparkle";
+        sp.innerText = "✦";
+        sp.style.color = color;
+        sp.style.left = Math.random() * 100 + "vw";
+        sp.style.top = Math.random() * 100 + "vh";
+        sp.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 2000);
+      }
+    }
+
+    function launchGlow(color) {
+      const ring = document.createElement("div");
+      ring.className = "glow-ring";
+      ring.style.borderColor = color;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 1300);
+    }
+
+    function showWin(win) {
+      currentWin = win;
+      document.getElementById("winEmoji").innerText = win.emoji;
+      document.getElementById("winTitle").innerText = win.label;
+      document.getElementById("winPrice").innerText = "Вартість: " + win.price + " ⭐️";
+      const sellValue = Math.floor(win.price * 0.84);
+      document.getElementById("sellPrice").innerText = sellValue;
+      document.getElementById("winOverlay").classList.remove("hidden");
+      const colors = [win.color, "#ffffff", "#ffcc00"];
+      launchConfetti(colors);
+      launchSparkles(win.color);
+      launchGlow(win.color);
+    }
+
+    function keepPrize() {
+      document.getElementById("winOverlay").classList.add("hidden");
+      document.getElementById("result").innerText = `Ви забрали: ${currentWin.emoji} ${currentWin.label}!`;
+      currentWin = null;
+    }
+
+    function sellPrize() {
+      const sellValue = Math.floor(currentWin.price * 0.84);
+      balance += sellValue;
+      updateBalance();
+      document.getElementById("winOverlay").classList.add("hidden");
+      document.getElementById("result").innerText = `Продано за ${sellValue} ⭐️!`;
+      currentWin = null;
+    }
+
     function spin() {
       const btn = document.getElementById("spinBtn");
       const resultEl = document.getElementById("result");
@@ -309,7 +294,7 @@
       strip.style.transform = `translateX(-${targetX}px)`;
 
       setTimeout(() => {
-        resultEl.innerText = `Ви виграли: ${win.emoji} ${win.label}!`;
+        showWin(win);
         btn.disabled = false;
       }, 5200);
     }
