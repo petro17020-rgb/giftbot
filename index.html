@@ -1,43 +1,16 @@
 <!DOCTYPE html>
-<html lang=«uk»>
+<html>
 <head>
-  <meta charset=«UTF-8»>
-  <meta name=«viewport» content=«width=device-width, initial-scale=1.0»>
-  <title>Random Gift</title>
-  <script src=«https://telegram.org/js/telegram-web-app.js»></script>
-  <style>
-    body { background: #0f0f1a; color: white; font-family: sans-serif; text-align: center; padding: 40px; }
-    button { padding: 15px 30px; font-size: 18px; border-radius: 12px; background: #ffcc00; border: none; color: #000; font-weight: bold; cursor: pointer; }
-    #user { font-size: 20px; margin: 20px 0; }
-  </style>
+<meta charset="UTF-8">
+<title>Random Gift</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
-<body>
-  <h1>🎰 Random Gift</h1>
-  <p id=«user»>Завантаження...</p>
-  <button onclick=«spin()»>Крутити за 1 ⭐️</button>
-
-  <script>
-    function init() {
-      const tg = window.Telegram?.WebApp;
-      if (tg) {
-        tg.ready();
-        tg.expand();
-        const user = tg.initDataUnsafe?.user;
-        document.getElementById(«user»).innerText =
-          user ? Привіт, ${user.first_name}! : «Гість (Telegram не передав дані)»;
-      } else {
-        document.getElementById(«user»).innerText = «Гість (скрипт Telegram не завантажився)»;
-      }
-    }
-
-    // Запускаємо ініціалізацію після завантаження сторінки
-    window.addEventListener(«load», init);
-    // Або одразу, якщо сторінка вже завантажена
-    if (document.readyState === «complete») init();
-
-    function spin() {
-      alert(«Логіка рулетки ще в розробці»);
-    }
-  </script>
+<body style="background:#111;color:#fff;text-align:center;padding:40px;font-family:sans-serif;">
+<h1>🎰 Random Gift</h1>
+<p id="user">Завантаження...</p>
+<button onclick="alert('Працює')">Крутити</button>
+<script>
+document.getElementById("user").innerText = "Скрипт працює!";
+</script>
 </body>
 </html>
