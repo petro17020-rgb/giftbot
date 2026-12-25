@@ -96,7 +96,6 @@
       <div class="roulette-strip" id="strip"></div>
     </div>
 
-    <!-- ВІДОБРАЖЕННЯ СТАРИХ ШАНСІВ -->
     <div class="chances">
       <div class="chance-item">💗 Серце 15⭐️ — 25%</div>
       <div class="chance-item">🌹 Роза 25⭐️ — 20%</div>
@@ -148,8 +147,6 @@
     var tg = null;
     var availableGifts = [];
 
-    // chance — те, що показуємо на екрані (старі значення)
-    // realChance — фактичний розподіл: 80% дешеві (💗+🌹), 20% дорогі (50+)
     const prizes = [
       { emoji: "💗", label: "Серце", chance: 25, realChance: 44.4, price: 15, color: "#ff66b3" },
       { emoji: "🌹", label: "Роза", chance: 20, realChance: 35.6, price: 25, color: "#ff4d4d" },
@@ -166,9 +163,35 @@
 
     function updateBalance() {
       document.getElementById("balance").innerText = "⭐️ " + balance;
-      if (mode === "real") {
-        localStorage.setItem("realBalance_" + (tgUserId || "guest"), balance);
-      }
+    }
+
+    async function loadBalanceFromServer() {
+      if (!tgUserId) return;
+      try {
+        var r = await fetch(SERVER_URL + "/balance/" + tgUserId);
+        var d = await r.json();
+        if (d.ok) {
+          balance = d.balance;
+          updateBalance();
+        }
+      } catch (e) { console.error("Balance load error:", e); }
+    }
+
+    async function syncBalance(delta) {
+      if (!tgUserId) return balance;
+      try {
+        var r = await fetch(SERVER_URL + "/update-balance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: tgUserId, delta: delta })
+        });
+        var d = await r.json();
+        if (d.ok) {
+          balance = d.balance;
+          updateBalance();
+        }
+      } catch (e) { console.error("Balance sync error:", e); }
+      return balance;
     }
 
     async function loadAvailableGifts() {
@@ -200,14 +223,15 @@
         document.getElementById("modeLabel").innerText = "Демо-режим";
         document.getElementById("topUpBtn").innerText = "+500";
         document.getElementById("topUpBtn").onclick = function(){ balance += 500; updateBalance(); };
+        updateBalance();
       } else {
-        var saved = localStorage.getItem("realBalance_" + (tgUserId || "guest"));
-        balance = saved ? parseInt(saved, 10) : 0;
+        balance = 0;
+        updateBalance();
+        loadBalanceFromServer();
         document.getElementById("modeLabel").innerText = "Звичайний режим";
         document.getElementById("topUpBtn").innerText = "Поповнити";
         document.getElementById("topUpBtn").onclick = openTopUp;
       }
-      updateBalance();
       document.getElementById("modeScreen").classList.add("hidden");
       document.getElementById("gameScreen").classList.remove("hidden");
       buildStrip();
@@ -237,10 +261,9 @@
         if (tg && tg.openInvoice) {
           tg.openInvoice(data.link, function(status) {
             if (status === "paid") {
-              balance += amount;
-              updateBalance();
               closeTopUp();
-              alert("Оплата успішна! Нараховано " + amount + " ⭐️");
+              alert("Оплата успішна! Баланс оновлюється...");
+              setTimeout(loadBalanceFromServer, 1500);
             } else if (status === "cancelled") {
               statusEl.innerText = "Оплату скасовано";
             } else {
@@ -373,7 +396,7 @@
       }
     }
 
-    function spin() {
+    async function spin() {
       const btn = document.getElementById("spinBtn");
       const resultEl = document.getElementById("result");
       const strip = document.getElementById("strip");
@@ -381,9 +404,14 @@
         alert("Недостатньо зірок! Натисни «Поповнити» або обери демо-режим.");
         return;
       }
-      balance -= SPIN_COST;
-      updateBalance();
       btn.disabled = true;
+      if (mode === "real") {
+        var newBal = await syncBalance(-SPIN_COST);
+        if (newBal === 0 && balance < 0) { btn.disabled = false; return; }
+      } else {
+        balance -= SPIN_COST;
+        updateBalance();
+      }
       resultEl.innerText = "";
       const win = getRandomPrize();
       buildStrip();
