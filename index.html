@@ -16,6 +16,30 @@
       overflow-x: hidden;
     }
     h1 { font-size: 26px; margin-bottom: 10px; }
+    .hidden { display: none; }
+
+    .mode-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 420px;
+      margin: 40px auto;
+    }
+    .mode-btn {
+      padding: 24px 20px;
+      font-size: 20px;
+      border-radius: 16px;
+      background: #1a1a2e;
+      border: 2px solid #2a2a4a;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.demo { border-color: #ffcc00; }
+    .mode-btn.real { border-color: #4dff88; }
+    .mode-sub { font-size: 13px; opacity: 0.7; margin-top: 6px; font-weight: normal; }
+
     .profile {
       background: #1a1a2e;
       border: 1px solid #2a2a4a;
@@ -29,7 +53,24 @@
       text-align: left;
     }
     .profile .name { font-weight: bold; }
-    .profile .balance { color: #ffcc00; font-weight: bold; }
+    .profile .balance { color: #ffcc00; font-weight: bold; font-size: 18px; }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .small-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: #2a2a4a;
+      border: 1px solid #3a3a6a;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .small-btn:active { transform: scale(0.97); }
+
     .roulette-container {
       position: relative;
       width: 100%;
@@ -95,7 +136,7 @@
       border-radius: 8px;
       border: 1px solid #2a2a4a;
     }
-    button {
+    button.spin {
       padding: 15px 30px;
       font-size: 18px;
       border-radius: 12px;
@@ -106,8 +147,8 @@
       cursor: pointer;
       transition: 0.2s;
     }
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.spin:active { transform: scale(0.97); }
+    button.spin:disabled { opacity: 0.5; cursor: not-allowed; }
     #result {
       margin-top: 20px;
       font-size: 20px;
@@ -117,38 +158,62 @@
   </style>
 </head>
 <body>
-  <h1>🎰 Random Gift</h1>
 
-  <div class="profile">
-    <div>
-      <div class="name" id="user">Завантаження...</div>
-      <div style="font-size:12px;opacity:0.7">Demo Coins (невивідні)</div>
+  <!-- ЕКРАН ВИБОРУ РЕЖИМУ -->
+  <div id="modeScreen">
+    <h1>🎰 Random Gift</h1>
+    <div class="mode-screen">
+      <button class="mode-btn demo" onclick="selectMode('demo')">
+        ⭐️ Демо-режим
+        <div class="mode-sub">1000 зірок, безкоштовно</div>
+      </button>
+      <button class="mode-btn real" onclick="selectMode('real')">
+        ⭐️ Звичайний режим
+        <div class="mode-sub">Баланс 0, поповнення згодом</div>
+      </button>
     </div>
-    <div class="balance" id="balance">🪙 1000</div>
   </div>
 
-  <div class="roulette-container">
-    <div class="roulette-pointer"></div>
-    <div class="roulette-strip" id="strip"></div>
-  </div>
+  <!-- ОСНОВНИЙ ЕКРАН -->
+  <div id="gameScreen" class="hidden">
+    <h1>🎰 Random Gift</h1>
 
-  <div class="chances">
-    <div class="chance-item">🎁 45%</div>
-    <div class="chance-item">💗 20%</div>
-    <div class="chance-item">🌹 15%</div>
-    <div class="chance-item">🎂 9%</div>
-    <div class="chance-item">💐 6%</div>
-    <div class="chance-item">🚀 3%</div>
-    <div class="chance-item">🏆 1.5%</div>
-    <div class="chance-item">💎 0.4%</div>
-    <div class="chance-item">💍 0.1%</div>
-  </div>
+    <div class="profile">
+      <div>
+        <div class="name" id="user">Завантаження...</div>
+        <div style="font-size:12px;opacity:0.7" id="modeLabel">Демо-режим</div>
+      </div>
+      <div class="top-actions">
+        <div class="balance" id="balance">⭐️ 0</div>
+        <button class="small-btn" id="topUpBtn">+500</button>
+      </div>
+    </div>
 
-  <button id="spinBtn" onclick="spin()">Крутити за 15 🪙</button>
-  <div id="result"></div>
+    <div class="roulette-container">
+      <div class="roulette-pointer"></div>
+      <div class="roulette-strip" id="strip"></div>
+    </div>
+
+    <div class="chances">
+      <div class="chance-item">🎁 45%</div>
+      <div class="chance-item">💗 20%</div>
+      <div class="chance-item">🌹 15%</div>
+      <div class="chance-item">🎂 9%</div>
+      <div class="chance-item">💐 6%</div>
+      <div class="chance-item">🚀 3%</div>
+      <div class="chance-item">🏆 1.5%</div>
+      <div class="chance-item">💎 0.4%</div>
+      <div class="chance-item">💍 0.1%</div>
+    </div>
+
+    <button class="spin" id="spinBtn" onclick="spin()">Крутити за 40 ⭐️</button>
+    <div id="result"></div>
+  </div>
 
   <script>
-    var balance = 1000;
+    var balance = 0;
+    var mode = "demo";
+    var SPIN_COST = 40;
 
     const prizes = [
       { emoji: "🎁", label: "Подарунок", chance: 45 },
@@ -166,7 +231,26 @@
     prizes.forEach(p => p.normChance = (p.chance / totalChance) * 100);
 
     function updateBalance() {
-      document.getElementById("balance").innerText = "🪙 " + balance;
+      document.getElementById("balance").innerText = "⭐️ " + balance;
+    }
+
+    function selectMode(selected) {
+      mode = selected;
+      if (mode === "demo") {
+        balance = 1000;
+        document.getElementById("modeLabel").innerText = "Демо-режим";
+        document.getElementById("topUpBtn").innerText = "+500";
+        document.getElementById("topUpBtn").onclick = function(){ balance += 500; updateBalance(); };
+      } else {
+        balance = 0;
+        document.getElementById("modeLabel").innerText = "Звичайний режим";
+        document.getElementById("topUpBtn").innerText = "Поповнити";
+        document.getElementById("topUpBtn").onclick = function(){ alert("Поповнення ще в розробці 🛠️"); };
+      }
+      updateBalance();
+      document.getElementById("modeScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      buildStrip();
     }
 
     function getRandomPrize() {
@@ -196,11 +280,11 @@
       const resultEl = document.getElementById("result");
       const strip = document.getElementById("strip");
 
-      if (balance < 15) {
-        alert("Недостатньо Demo Coins!");
+      if (balance < SPIN_COST) {
+        alert("Недостатньо зірок! Натисни «Поповнити» або обери демо-режим.");
         return;
       }
-      balance -= 15;
+      balance -= SPIN_COST;
       updateBalance();
 
       btn.disabled = true;
@@ -241,8 +325,6 @@
       } else {
         document.getElementById("user").innerText = "Гість (Telegram не завантажився)";
       }
-      updateBalance();
-      buildStrip();
     }
 
     window.onload = start;
