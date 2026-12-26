@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Random Gift</title>
+  <title>Rodon</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -76,7 +76,7 @@
 <body>
 
   <div id="modeScreen">
-    <h1>🎰 Random Gift</h1>
+    <h1>🎰 Rodon</h1>
     <div class="mode-screen">
       <button class="mode-btn demo" onclick="selectMode('demo')">
         ⭐️ Демо-режим
@@ -90,7 +90,7 @@
   </div>
 
   <div id="gameScreen" class="hidden">
-    <h1>🎰 Random Gift</h1>
+    <h1>🎰 Rodon</h1>
     <div class="profile">
       <div>
         <div class="name" id="user">Завантаження...</div>
@@ -226,7 +226,7 @@
     var tgUserId = null;
     var tg = null;
     var availableGifts = [];
-    var channelUrl = "https://t.me/rodon";
+    var channelUrl = "https://t.me/rodon_official";
 
     var taskSpins = 0, taskRemaining = 0, taskCanClaim = false, taskTimer = null;
     var demoTaskSpins = 0, demoTaskRemaining = 0;
@@ -494,7 +494,7 @@
     function shareRef() {
       if (!refLink) { alert("Посилання ще не готове. Зачекайте 2 секунди."); return; }
       var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(refLink) +
-        "&text=" + encodeURIComponent("Приєднуйся до Random Gift! 🎰 За перший прокрут обом бонус!");
+        "&text=" + encodeURIComponent("Приєднуйся до Rodon! 🎰 За перший прокрут обом бонус!");
       try {
         if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
         else window.open(shareUrl, "_blank");
@@ -535,14 +535,14 @@
         if (d.ok) {
           if (d.channelUrl) channelUrl = d.channelUrl;
           if (!d.hasPromoToday) {
-            document.getElementById("promoInfo").innerText = "Сьогоднішній промокод ще не опубліковано. Шукай його о 12:00 у каналі @rodon!";
+            document.getElementById("promoInfo").innerText = "Сьогоднішній промокод ще не опубліковано. Шукай його о 12:00 у каналі @rodon_official!";
           } else if (d.hasActivatedToday) {
             document.getElementById("promoInfo").innerText = "Ти вже активував сьогоднішній код ✅ Приходь завтра!";
           } else if (d.remaining <= 0) {
             document.getElementById("promoInfo").innerText = "Ліміт активацій на сьогодні вичерпано (0/" + d.maxActivations + "). Спробуй завтра!";
           } else {
             document.getElementById("promoInfo").innerText =
-              "Код дня шукай у каналі @rodon. Нагорода: " + d.reward + " ⭐️. Залишилось активацій: " + d.remaining + "/" + d.maxActivations;
+              "Код дня шукай у каналі @rodon_official. Нагорода: " + d.reward + " ⭐️. Залишилось активацій: " + d.remaining + "/" + d.maxActivations;
           }
         } else {
           document.getElementById("promoInfo").innerText = "Помилка: " + (d.error || "невідомо");
@@ -673,7 +673,7 @@
         if (!availableGifts.length) await loadAvailableGifts();
         var gift = findGiftForPrize(win);
         if (!gift) { alert("Не знайдено подарунок у Telegram"); kb.disabled = false; kb.innerText = "Вивести подарунок"; return; }
-        var data = await xhrRequest("POST", "/send-gift", { userId: tgUserId, giftId: gift.id, text: "Твій виграш із Random Gift! 🎉" });
+        var data = await xhrRequest("POST", "/send-gift", { userId: tgUserId, giftId: gift.id, text: "Твій виграш із Rodon! 🎉" });
         if (data.ok) {
           document.getElementById("winOverlay").classList.add("hidden");
           document.getElementById("result").innerText = `Подарунок ${win.emoji} виведено в чат!`;
