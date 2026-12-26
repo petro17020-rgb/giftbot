@@ -25,8 +25,8 @@
     .small-btn { padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #2a2a4a; border: 1px solid #3a3a6a; color: #fff; font-weight: bold; cursor: pointer; }
     .small-btn:active { transform: scale(0.97); }
 
-    .menu-row { display: flex; gap: 8px; max-width: 420px; margin: 0 auto 16px; }
-    .menu-btn2 { flex: 1; padding: 14px 6px; font-size: 13px; border-radius: 12px; background: #1a1a2e; border: 2px solid #ffcc00; color: #fff; font-weight: bold; cursor: pointer; }
+    .menu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto 16px; }
+    .menu-btn2 { padding: 14px 6px; font-size: 13px; border-radius: 12px; background: #1a1a2e; border: 2px solid #ffcc00; color: #fff; font-weight: bold; cursor: pointer; }
     .menu-btn2:active { transform: scale(0.97); }
 
     .roulette-container { position: relative; width: 100%; max-width: 420px; margin: 0 auto 20px; overflow: hidden; border-radius: 12px; background: #1a1a2e; padding: 10px 0; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
@@ -68,6 +68,9 @@
 
     #lbList { text-align: left; margin: 12px 0; max-height: 300px; overflow-y: auto; }
     #lbList .row { padding: 8px 0; border-bottom: 1px solid #2a2a4a; font-size: 14px; }
+
+    .promo-input { width: 100%; padding: 14px; font-size: 18px; text-align: center; text-transform: uppercase; border-radius: 12px; border: 2px solid #2a2a4a; background: #0f0f1a; color: #fff; margin: 12px 0; letter-spacing: 2px; }
+    .promo-input:focus { outline: none; border-color: #ffcc00; }
   </style>
 </head>
 <body>
@@ -103,6 +106,7 @@
       <button class="menu-btn2" onclick="openTasks()">✅ Завдання</button>
       <button class="menu-btn2" onclick="openLeaderboard()">🏆 Лідери</button>
       <button class="menu-btn2" onclick="openReferral()">👥 Запросити</button>
+      <button class="menu-btn2" onclick="openPromo()">🎟️ Промокод</button>
     </div>
 
     <div class="roulette-container">
@@ -172,7 +176,10 @@
       <div style="font-size:12px;opacity:0.7;margin-bottom:10px" id="lbInfo"></div>
       <div style="font-size:14px;margin-bottom:8px">🥇 30 ⭐️ &nbsp; 🥈 20 ⭐️ &nbsp; 🥉 15 ⭐️</div>
       <div style="font-size:11px;opacity:0.6;margin-bottom:12px">Виплати автоматичні в кінці тижня. Мінімум 3 учасники.</div>
-      <button class="btn-cancel" onclick="closeLeaderboard()">Закрити</button>
+      <div class="win-actions" style="margin-bottom:8px">
+        <button class="btn-gold" onclick="loadLeaderboard()">🔄 Оновити</button>
+        <button class="btn-cancel" onclick="closeLeaderboard()" style="margin-top:0">Закрити</button>
+      </div>
     </div>
   </div>
 
@@ -186,7 +193,27 @@
         <button class="btn-gold" onclick="shareRef()">📤 Поділитися</button>
         <button class="btn-gold" onclick="copyRef()" style="background:#4dff88">📋 Копіювати</button>
       </div>
-      <button class="btn-cancel" onclick="closeReferral()">Закрити</button>
+      <div class="win-actions">
+        <button class="btn-gold" onclick="openReferral()" style="background:#4da6ff">🔄 Оновити</button>
+        <button class="btn-cancel" onclick="closeReferral()" style="margin-top:0">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="promoOverlay" class="overlay hidden">
+    <div class="win-card" style="max-width: 380px">
+      <div class="win-title">🎟️ Промокод</div>
+      <div class="win-price" id="promoInfo">Завантаження...</div>
+      <input id="promoInput" class="promo-input" type="text" placeholder="ВВЕДИ КОД" maxlength="30" autocomplete="off" />
+      <div id="promoStatus" style="font-size:14px;min-height:20px;margin-bottom:10px"></div>
+      <div class="win-actions" style="margin-bottom:8px">
+        <button class="btn-keep" id="promoActivateBtn" onclick="activatePromo()">Активувати</button>
+      </div>
+      <div class="win-actions" style="margin-bottom:8px">
+        <button class="btn-gold" onclick="goToChannel()" style="background:#4da6ff">📢 Перейти в канал</button>
+        <button class="btn-gold" onclick="openPromo()">🔄 Оновити</button>
+      </div>
+      <button class="btn-cancel" onclick="closePromo()">Закрити</button>
     </div>
   </div>
 
@@ -199,6 +226,7 @@
     var tgUserId = null;
     var tg = null;
     var availableGifts = [];
+    var channelUrl = "https://t.me/rodon";
 
     var taskSpins = 0, taskRemaining = 0, taskCanClaim = false, taskTimer = null;
     var demoTaskSpins = 0, demoTaskRemaining = 0;
@@ -222,18 +250,26 @@
     const totalChance = prizes.reduce((s, p) => s + p.realChance, 0);
     prizes.forEach(p => p.normChance = (p.realChance / totalChance) * 100);
 
-    async function fetchRetry(url, options, tries) {
-      tries = tries || 2;
-      for (var i = 0; i <= tries; i++) {
-        try {
-          var r = await fetch(url, options);
-          if (r.ok) return r;
-          if (i === tries) return r;
-        } catch (e) {
-          if (i === tries) throw e;
-        }
-        await new Promise(function(res){ setTimeout(res, 1500); });
-      }
+    function xhrRequest(method, path, body) {
+      return new Promise(function(resolve, reject) {
+        var url = SERVER_URL + path;
+        url += (url.indexOf("?") === -1 ? "?" : "&") + "_=" + Date.now();
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        xhr.timeout = 60000;
+        if (body) xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.onload = function() {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { resolve(JSON.parse(xhr.responseText)); }
+            catch (e) { reject(new Error("Відповідь не JSON")); }
+          } else {
+            reject(new Error("HTTP " + xhr.status));
+          }
+        };
+        xhr.onerror = function() { reject(new Error("Мережа/блокування WebView")); };
+        xhr.ontimeout = function() { reject(new Error("Таймаут 60с")); };
+        xhr.send(body ? JSON.stringify(body) : null);
+      });
     }
 
     function updateBalance() { document.getElementById("balance").innerText = "⭐️ " + balance; }
@@ -241,8 +277,7 @@
     async function loadBalanceFromServer() {
       if (!tgUserId) return;
       try {
-        var r = await fetchRetry(SERVER_URL + "/balance/" + tgUserId);
-        var d = await r.json();
+        var d = await xhrRequest("GET", "/balance/" + tgUserId);
         if (d.ok) { balance = d.balance; updateBalance(); }
       } catch (e) {}
     }
@@ -250,11 +285,7 @@
     async function syncBalance(delta) {
       if (!tgUserId) return balance;
       try {
-        var r = await fetchRetry(SERVER_URL + "/update-balance", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: tgUserId, delta: delta })
-        });
-        var d = await r.json();
+        var d = await xhrRequest("POST", "/update-balance", { userId: tgUserId, delta: delta });
         if (d.ok) { balance = d.balance; updateBalance(); }
       } catch (e) {}
       return balance;
@@ -262,8 +293,7 @@
 
     async function loadAvailableGifts() {
       try {
-        var r = await fetchRetry(SERVER_URL + "/available-gifts");
-        var d = await r.json();
+        var d = await xhrRequest("GET", "/available-gifts");
         if (d.ok && d.data && d.data.gifts) availableGifts = d.data.gifts;
       } catch (e) {}
     }
@@ -310,11 +340,7 @@
       if (!tgUserId) { statusEl.innerText = "Помилка: відкрийте через Telegram"; return; }
       statusEl.innerText = "Створення рахунку...";
       try {
-        var resp = await fetchRetry(SERVER_URL + "/create-invoice", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: tgUserId, amount: amount })
-        });
-        var data = await resp.json();
+        var data = await xhrRequest("POST", "/create-invoice", { userId: tgUserId, amount: amount });
         if (!data.ok || !data.link) { statusEl.innerText = "Помилка: " + (data.error || "невідомо"); return; }
         statusEl.innerText = "Відкриття оплати...";
         if (tg && tg.openInvoice) {
@@ -327,7 +353,7 @@
             else { statusEl.innerText = "Статус: " + status; }
           });
         } else { statusEl.innerText = "Відкрийте в Telegram для оплати"; }
-      } catch (err) { statusEl.innerText = "Помилка з'єднання з сервером"; }
+      } catch (err) { statusEl.innerText = "Помилка: " + err.message; }
     }
 
     function formatTime(sec) {
@@ -359,8 +385,7 @@
       if (mode === "demo") { renderTaskUI(); return; }
       if (!tgUserId) return;
       try {
-        var r = await fetchRetry(SERVER_URL + "/tasks/" + tgUserId);
-        var d = await r.json();
+        var d = await xhrRequest("GET", "/tasks/" + tgUserId);
         if (d.ok) { taskSpins = d.spins; taskRemaining = d.remaining; taskCanClaim = d.canClaim; renderTaskUI(); }
       } catch (e) {}
     }
@@ -393,17 +418,13 @@
       if (!tgUserId) return;
       btn.disabled = true;
       try {
-        var resp = await fetchRetry(SERVER_URL + "/claim-task", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: tgUserId })
-        });
-        var data = await resp.json();
+        var data = await xhrRequest("POST", "/claim-task", { userId: tgUserId });
         if (data.ok) {
           balance = data.balance; updateBalance();
           taskSpins = data.spins; taskRemaining = data.remaining; taskCanClaim = false;
           renderTaskUI(); alert("Ви отримали " + data.reward + " ⭐️!");
         } else { alert(data.error || "Помилка"); loadTasks(); }
-      } catch (e) { alert("Помилка з'єднання"); btn.disabled = false; }
+      } catch (e) { alert("Помилка: " + e.message); btn.disabled = false; }
     }
 
     // --- ЛІДЕРБОРД ---
@@ -413,9 +434,7 @@
       document.getElementById("lbTimer").innerText = "...";
       document.getElementById("lbInfo").innerText = "";
       try {
-        var r = await fetchRetry(SERVER_URL + "/leaderboard");
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        var d = await r.json();
+        var d = await xhrRequest("GET", "/leaderboard");
         if (d.ok) {
           if (!d.leaderboard || d.leaderboard.length === 0) {
             list.innerHTML = "<div style='text-align:center;opacity:0.7'>— Ще ніхто не грав цього тижня —</div>";
@@ -432,7 +451,7 @@
           document.getElementById("lbTimer").innerText = "";
         }
       } catch (e) {
-        list.innerHTML = "<div style='text-align:center;color:#ff8080'>Сервер не відповідає. Спробуйте пізніше.</div>";
+        list.innerHTML = "<div style='text-align:center;color:#ff8080'>Помилка: " + e.message + "</div>";
         document.getElementById("lbTimer").innerText = "";
       }
     }
@@ -454,9 +473,7 @@
       document.getElementById("refStats").innerText = "";
       refLink = null;
       try {
-        var r = await fetchRetry(SERVER_URL + "/referral/" + tgUserId);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        var d = await r.json();
+        var d = await xhrRequest("GET", "/referral/" + tgUserId);
         if (d.ok && d.link) {
           refLink = d.link;
           document.getElementById("refLink").innerText = refLink;
@@ -469,7 +486,7 @@
           document.getElementById("refLink").innerText = "Помилка: " + (d.error || "немає посилання");
         }
       } catch (e) {
-        document.getElementById("refLink").innerText = "Сервер не відповідає. Спробуйте пізніше.";
+        document.getElementById("refLink").innerText = "Помилка: " + e.message;
       }
     }
     function closeReferral() { document.getElementById("referralOverlay").classList.add("hidden"); }
@@ -504,6 +521,73 @@
         }).catch(function(){ fallbackCopy(refLink); });
       } else {
         fallbackCopy(refLink);
+      }
+    }
+
+    // --- ПРОМОКОДИ ---
+    async function openPromo() {
+      if (!tgUserId) { alert("Відкрийте через Telegram"); return; }
+      document.getElementById("promoOverlay").classList.remove("hidden");
+      document.getElementById("promoStatus").innerText = "";
+      document.getElementById("promoInfo").innerText = "Завантаження...";
+      try {
+        var d = await xhrRequest("GET", "/promo-stats/" + tgUserId);
+        if (d.ok) {
+          if (d.channelUrl) channelUrl = d.channelUrl;
+          if (!d.hasPromoToday) {
+            document.getElementById("promoInfo").innerText = "Сьогоднішній промокод ще не опубліковано. Шукай його о 12:00 у каналі @rodon!";
+          } else if (d.hasActivatedToday) {
+            document.getElementById("promoInfo").innerText = "Ти вже активував сьогоднішній код ✅ Приходь завтра!";
+          } else if (d.remaining <= 0) {
+            document.getElementById("promoInfo").innerText = "Ліміт активацій на сьогодні вичерпано (0/" + d.maxActivations + "). Спробуй завтра!";
+          } else {
+            document.getElementById("promoInfo").innerText =
+              "Код дня шукай у каналі @rodon. Нагорода: " + d.reward + " ⭐️. Залишилось активацій: " + d.remaining + "/" + d.maxActivations;
+          }
+        } else {
+          document.getElementById("promoInfo").innerText = "Помилка: " + (d.error || "невідомо");
+        }
+      } catch (e) {
+        document.getElementById("promoInfo").innerText = "Помилка: " + e.message;
+      }
+    }
+    function closePromo() { document.getElementById("promoOverlay").classList.add("hidden"); }
+
+    function goToChannel() {
+      try {
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(channelUrl);
+        else window.open(channelUrl, "_blank");
+      } catch (e) { window.open(channelUrl, "_blank"); }
+    }
+
+    async function activatePromo() {
+      if (!tgUserId) { alert("Відкрийте через Telegram"); return; }
+      var input = document.getElementById("promoInput");
+      var status = document.getElementById("promoStatus");
+      var code = (input.value || "").trim().toUpperCase();
+      if (!code) { status.innerText = "Введи код"; return; }
+      var btn = document.getElementById("promoActivateBtn");
+      btn.disabled = true;
+      status.innerText = "Перевірка...";
+      try {
+        var d = await xhrRequest("POST", "/activate-promo", { userId: tgUserId, code: code });
+        if (d.ok) {
+          status.innerText = "✅ Нараховано " + d.reward + " ⭐️! Залишилось активацій: " + d.remaining;
+          if (d.balance !== undefined) {
+            balance = d.balance;
+            updateBalance();
+          }
+          input.value = "";
+        } else if (d.needSubscribe) {
+          status.innerText = d.error || "Спочатку підпишись на канал!";
+          if (d.channelUrl) channelUrl = d.channelUrl;
+        } else {
+          status.innerText = d.error || "Помилка активації";
+        }
+      } catch (e) {
+        status.innerText = "Помилка: " + e.message;
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -589,17 +673,13 @@
         if (!availableGifts.length) await loadAvailableGifts();
         var gift = findGiftForPrize(win);
         if (!gift) { alert("Не знайдено подарунок у Telegram"); kb.disabled = false; kb.innerText = "Вивести подарунок"; return; }
-        var resp = await fetchRetry(SERVER_URL + "/send-gift", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: tgUserId, giftId: gift.id, text: "Твій виграш із Random Gift! 🎉" })
-        });
-        var data = await resp.json();
+        var data = await xhrRequest("POST", "/send-gift", { userId: tgUserId, giftId: gift.id, text: "Твій виграш із Random Gift! 🎉" });
         if (data.ok) {
           document.getElementById("winOverlay").classList.add("hidden");
           document.getElementById("result").innerText = `Подарунок ${win.emoji} виведено в чат!`;
           currentWin = null;
         } else { alert("Помилка: " + (data.error || "невідомо")); kb.disabled = false; kb.innerText = "Вивести подарунок"; }
-      } catch (e) { alert("Помилка з'єднання"); kb.disabled = false; kb.innerText = "Вивести подарунок"; }
+      } catch (e) { alert("Помилка: " + e.message); kb.disabled = false; kb.innerText = "Вивести подарунок"; }
     }
     async function spin() {
       const btn = document.getElementById("spinBtn");
@@ -635,10 +715,7 @@
         if (user) {
           tgUserId = user.id;
           document.getElementById("user").innerText = `Привіт, ${user.first_name}!`;
-          fetch(SERVER_URL + "/user-info", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, firstName: user.first_name })
-          }).catch(function(){});
+          xhrRequest("POST", "/user-info", { userId: user.id, firstName: user.first_name }).catch(function(){});
         } else {
           document.getElementById("user").innerText = "Гість (дані не передані)";
         }
