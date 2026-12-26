@@ -25,6 +25,9 @@
     .small-btn { padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #2a2a4a; border: 1px solid #3a3a6a; color: #fff; font-weight: bold; cursor: pointer; }
     .small-btn:active { transform: scale(0.97); }
 
+    .tasks-menu-btn { width: 100%; max-width: 420px; padding: 14px; font-size: 16px; border-radius: 12px; background: #1a1a2e; border: 2px solid #ffcc00; color: #fff; font-weight: bold; cursor: pointer; margin: 0 auto 16px; display: block; }
+    .tasks-menu-btn:active { transform: scale(0.97); }
+
     .roulette-container { position: relative; width: 100%; max-width: 420px; margin: 0 auto 20px; overflow: hidden; border-radius: 12px; background: #1a1a2e; padding: 10px 0; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
     .roulette-strip { display: flex; transition: transform 5s cubic-bezier(0.15, 0.95, 0.25, 1); will-change: transform; }
     .roulette-item { min-width: 120px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #2a2a4a; font-size: 14px; gap: 6px; }
@@ -49,11 +52,11 @@
     .win-price { font-size: 15px; opacity: 0.8; margin-bottom: 16px; }
     .win-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .btn-keep { padding: 14px 24px; border-radius: 12px; background: #4dff88; color: #000; font-weight: bold; border: none; cursor: pointer; font-size: 16px; }
-    .btn-keep:disabled { opacity: 0.5; }
+    .btn-keep:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .topup-btn { padding: 14px; border-radius: 12px; background: #2a2a4a; border: 1px solid #4dff88; color: #fff; font-weight: bold; font-size: 16px; cursor: pointer; margin: 6px; width: 42%; }
     .topup-btn:active { transform: scale(0.97); }
-    .btn-cancel { padding: 12px 18px; border-radius: 12px; background: #ff4d4d; color: #fff; font-weight: bold; border: none; cursor: pointer; font-size: 15px; }
+    .btn-cancel { padding: 12px 18px; border-radius: 12px; background: #ff4d4d; color: #fff; font-weight: bold; border: none; cursor: pointer; font-size: 15px; margin-top: 8px; }
 
     .confetti-piece { position: fixed; width: 10px; height: 10px; z-index: 1500; pointer-events: none; border-radius: 2px; }
     .sparkle { position: fixed; font-size: 30px; z-index: 1400; pointer-events: none; animation: sparkleAnim 1.5s ease-out forwards; }
@@ -91,11 +94,14 @@
       </div>
     </div>
 
+    <button class="tasks-menu-btn" onclick="openTasks()">✅ Завдання</button>
+
     <div class="roulette-container">
       <div class="roulette-pointer"></div>
       <div class="roulette-strip" id="strip"></div>
     </div>
 
+    <!-- ШАНСИ ЗАЛИШЕНІ ЯК БУЛИ -->
     <div class="chances">
       <div class="chance-item">💗 Серце 15⭐️ — 25%</div>
       <div class="chance-item">🌹 Роза 25⭐️ — 20%</div>
@@ -137,6 +143,19 @@
     </div>
   </div>
 
+  <div id="tasksOverlay" class="overlay hidden">
+    <div class="win-card">
+      <div class="win-title">✅ Завдання</div>
+      <div class="win-price">Прокрути звичайну рулетку 7 разів</div>
+      <div style="font-size:22px;font-weight:bold;margin:10px 0" id="taskProgress">0 / 7</div>
+      <div style="font-size:14px;opacity:0.8;margin-bottom:14px" id="taskStatus">Нагорода: 5–10 ⭐️ раз на 24 години</div>
+      <div style="margin-bottom:8px">
+        <button class="btn-keep" id="claimTaskBtn" onclick="claimTask()" disabled>Забрати нагороду</button>
+      </div>
+      <button class="btn-cancel" onclick="closeTasks()">Закрити</button>
+    </div>
+  </div>
+
   <script>
     const SERVER_URL = "https://giftbot-server.onrender.com";
     var balance = 0;
@@ -147,15 +166,29 @@
     var tg = null;
     var availableGifts = [];
 
+    // Завдання
+    var taskSpins = 0;
+    var taskRemaining = 0;
+    var taskCanClaim = false;
+    var taskTimer = null;
+    var demoTaskSpins = 0;
+    var demoTaskRemaining = 0;
+
+    // Демо: примусовий 100⭐️ кожні 3 або 4 прокрути
+    var demoSpinCount = 0;
+    var demoNext100 = 3 + Math.floor(Math.random() * 2);
+
+    // chance — те, що показано на екрані (старі %)
+    // realChance — фактичні шанси для Звичайного режиму: 90% на 15/25⭐️, 10% на 50/100⭐️
     const prizes = [
-      { emoji: "💗", label: "Серце", chance: 25, realChance: 44.4, price: 15, color: "#ff66b3" },
-      { emoji: "🌹", label: "Роза", chance: 20, realChance: 35.6, price: 25, color: "#ff4d4d" },
-      { emoji: "🎂", label: "Торт", chance: 15, realChance: 6, price: 50, color: "#ffcc00" },
-      { emoji: "💐", label: "Букет", chance: 10, realChance: 4, price: 50, color: "#ff9966" },
-      { emoji: "🚀", label: "Ракета", chance: 10, realChance: 4, price: 50, color: "#4da6ff" },
-      { emoji: "🏆", label: "Кубок", chance: 5, realChance: 2, price: 100, color: "#ffd700" },
-      { emoji: "💎", label: "Алмаз", chance: 5, realChance: 2, price: 100, color: "#66ffff" },
-      { emoji: "💍", label: "Кільце", chance: 5, realChance: 2, price: 100, color: "#ff66ff" }
+      { emoji: "💗", label: "Серце", chance: 25, realChance: 50, price: 15, color: "#ff66b3" },
+      { emoji: "🌹", label: "Роза", chance: 20, realChance: 40, price: 25, color: "#ff4d4d" },
+      { emoji: "🎂", label: "Торт", chance: 15, realChance: 3, price: 50, color: "#ffcc00" },
+      { emoji: "💐", label: "Букет", chance: 10, realChance: 2, price: 50, color: "#ff9966" },
+      { emoji: "🚀", label: "Ракета", chance: 10, realChance: 2, price: 50, color: "#4da6ff" },
+      { emoji: "🏆", label: "Кубок", chance: 5, realChance: 1, price: 100, color: "#ffd700" },
+      { emoji: "💎", label: "Алмаз", chance: 5, realChance: 1, price: 100, color: "#66ffff" },
+      { emoji: "💍", label: "Кільце", chance: 5, realChance: 1, price: 100, color: "#ff66ff" }
     ];
 
     const totalChance = prizes.reduce((s, p) => s + p.realChance, 0);
@@ -220,6 +253,8 @@
       mode = selected;
       if (mode === "demo") {
         balance = 1000;
+        demoSpinCount = 0;
+        demoNext100 = 3 + Math.floor(Math.random() * 2);
         document.getElementById("modeLabel").innerText = "Демо-режим";
         document.getElementById("topUpBtn").innerText = "+500";
         document.getElementById("topUpBtn").onclick = function(){ balance += 500; updateBalance(); };
@@ -278,7 +313,146 @@
       }
     }
 
-    function getRandomPrize() {
+    // --- ЗАВДАННЯ ---
+    function formatTime(sec) {
+      var h = Math.floor(sec / 3600);
+      var m = Math.floor((sec % 3600) / 60);
+      var s = sec % 60;
+      return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function renderTaskUI() {
+      var progEl = document.getElementById("taskProgress");
+      var statusEl = document.getElementById("taskStatus");
+      var btn = document.getElementById("claimTaskBtn");
+
+      if (mode === "demo") {
+        progEl.innerText = demoTaskSpins + " / 7 (демо)";
+        if (demoTaskRemaining > 0) {
+          statusEl.innerText = "Наступна нагорода через: " + formatTime(demoTaskRemaining);
+          btn.disabled = true;
+        } else if (demoTaskSpins >= 7) {
+          statusEl.innerText = "Нагорода доступна! (5–10 ⭐️)";
+          btn.disabled = false;
+        } else {
+          statusEl.innerText = "Потрібно прокрутити ще " + (7 - demoTaskSpins) + " раз(ів)";
+          btn.disabled = true;
+        }
+        return;
+      }
+
+      progEl.innerText = taskSpins + " / 7";
+      if (taskRemaining > 0) {
+        statusEl.innerText = "Наступна нагорода через: " + formatTime(taskRemaining);
+        btn.disabled = true;
+      } else if (taskSpins >= 7) {
+        statusEl.innerText = "Нагорода доступна! (5–10 ⭐️)";
+        btn.disabled = false;
+      } else {
+        statusEl.innerText = "Потрібно прокрутити ще " + (7 - taskSpins) + " раз(ів)";
+        btn.disabled = true;
+      }
+    }
+
+    async function loadTasks() {
+      if (mode === "demo") {
+        renderTaskUI();
+        return;
+      }
+      if (!tgUserId) return;
+      try {
+        var r = await fetch(SERVER_URL + "/tasks/" + tgUserId);
+        var d = await r.json();
+        if (d.ok) {
+          taskSpins = d.spins;
+          taskRemaining = d.remaining;
+          taskCanClaim = d.canClaim;
+          renderTaskUI();
+        }
+      } catch (e) { console.error("Tasks load error:", e); }
+    }
+
+    function startTaskTimer() {
+      stopTaskTimer();
+      taskTimer = setInterval(function() {
+        if (mode === "demo") {
+          if (demoTaskRemaining > 0) {
+            demoTaskRemaining--;
+            renderTaskUI();
+          }
+        } else {
+          if (taskRemaining > 0) {
+            taskRemaining--;
+            renderTaskUI();
+            if (taskRemaining === 0 && taskSpins >= 7) {
+              taskCanClaim = true;
+              renderTaskUI();
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTaskTimer() {
+      if (taskTimer) {
+        clearInterval(taskTimer);
+        taskTimer = null;
+      }
+    }
+
+    function openTasks() {
+      document.getElementById("tasksOverlay").classList.remove("hidden");
+      loadTasks();
+      startTaskTimer();
+    }
+
+    function closeTasks() {
+      stopTaskTimer();
+      document.getElementById("tasksOverlay").classList.add("hidden");
+    }
+
+    async function claimTask() {
+      var btn = document.getElementById("claimTaskBtn");
+      if (mode === "demo") {
+        if (demoTaskSpins < 7 || demoTaskRemaining > 0) return;
+        var reward = Math.floor(Math.random() * 6) + 5;
+        balance += reward;
+        updateBalance();
+        demoTaskSpins -= 7;
+        demoTaskRemaining = 86400;
+        renderTaskUI();
+        alert("Ви отримали " + reward + " ⭐️ (демо)!");
+        return;
+      }
+      if (!tgUserId) return;
+      btn.disabled = true;
+      try {
+        var resp = await fetch(SERVER_URL + "/claim-task", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: tgUserId })
+        });
+        var data = await resp.json();
+        if (data.ok) {
+          balance = data.balance;
+          updateBalance();
+          taskSpins = data.spins;
+          taskRemaining = data.remaining;
+          taskCanClaim = false;
+          renderTaskUI();
+          alert("Ви отримали " + data.reward + " ⭐️!");
+        } else {
+          alert(data.error || "Помилка отримання нагороди");
+          loadTasks();
+        }
+      } catch (e) {
+        alert("Помилка з'єднання з сервером");
+        btn.disabled = false;
+      }
+    }
+
+    // --- ВИБІР ПРИЗУ ---
+    function getRealPrize() {
       const r = Math.random() * 100;
       let acc = 0;
       for (const p of prizes) {
@@ -286,6 +460,16 @@
         if (r <= acc) return p;
       }
       return prizes[0];
+    }
+
+    function getDemoPrize() {
+      demoSpinCount++;
+      if (demoSpinCount >= demoNext100) {
+        demoNext100 = demoSpinCount + (3 + Math.floor(Math.random() * 2));
+        var hundred = prizes.filter(p => p.price === 100);
+        return hundred[Math.floor(Math.random() * hundred.length)];
+      }
+      return getRealPrize();
     }
 
     function buildStrip() {
@@ -411,9 +595,10 @@
       } else {
         balance -= SPIN_COST;
         updateBalance();
+        demoTaskSpins++;
       }
       resultEl.innerText = "";
-      const win = getRandomPrize();
+      const win = (mode === "demo") ? getDemoPrize() : getRealPrize();
       buildStrip();
       const winDiv = document.createElement("div");
       winDiv.className = "roulette-item";
