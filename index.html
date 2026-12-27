@@ -22,7 +22,7 @@
     .top-actions { display: flex; gap: 8px; align-items: center; }
     .small-btn { padding: 8px 12px; font-size: 12px; border-radius: 10px; background: #2a2a4a; border: 1px solid #3a3a6a; color: #fff; font-weight: bold; cursor: pointer; }
     .small-btn:active { transform: scale(0.97); }
-    .menu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto 16px; }
+    .menu-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto 16px; }
     .menu-btn2 { padding: 14px 6px; font-size: 13px; border-radius: 12px; background: #1a1a2e; border: 2px solid #ffcc00; color: #fff; font-weight: bold; cursor: pointer; }
     .menu-btn2:active { transform: scale(0.97); }
     .roulette-container { position: relative; width: 100%; max-width: 420px; margin: 0 auto 20px; overflow: hidden; border-radius: 12px; background: #1a1a2e; padding: 10px 0; box-shadow: 0 0 20px rgba(255, 204, 0, 0.15); }
@@ -58,7 +58,7 @@
     @keyframes glowRingAnim { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; } }
     #lbList { text-align: left; margin: 12px 0; max-height: 300px; overflow-y: auto; }
     #lbList .row { padding: 8px 0; border-bottom: 1px solid #2a2a4a; font-size: 14px; }
-    .promo-input { width: 100%; padding: 14px; font-size: 18px; text-align: center; text-transform: uppercase; border-radius: 12px; border: 2px solid #2a2a4a; background: #0f0f1a; color: #fff; margin: 12px 0; letter-spacing: 2px; }
+    .promo-input { width: 100%; padding: 12px; font-size: 15px; text-align: center; text-transform: uppercase; border-radius: 10px; border: 2px solid #2a2a4a; background: #0f0f1a; color: #fff; margin: 10px 0 6px; letter-spacing: 1px; }
     .promo-input:focus { outline: none; border-color: #ffcc00; }
   </style>
 </head>
@@ -95,7 +95,6 @@
       <button class="menu-btn2" onclick="openTasks()">✅ Завдання</button>
       <button class="menu-btn2" onclick="openLeaderboard()">🏆 Лідери</button>
       <button class="menu-btn2" onclick="openReferral()">👥 Запросити</button>
-      <button class="menu-btn2" onclick="openPromo()">🎟️ Промокод</button>
     </div>
 
     <div class="roulette-container">
@@ -133,6 +132,8 @@
     <div class="win-card">
       <div class="win-title">Поповнити баланс</div>
       <div class="win-price">Оберіть суму в зірках</div>
+      <input id="topupPromoInput" class="promo-input" type="text" placeholder="ПРОМОКОД (необов'язково)" maxlength="30" autocomplete="off" />
+      <div style="font-size:11px;opacity:0.7;margin-bottom:10px">Промокод на бонус шукай у @rodon_official</div>
       <div style="margin-bottom: 14px">
         <button class="topup-btn" onclick="buyStars(50)">50 ⭐️</button>
         <button class="topup-btn" onclick="buyStars(100)">100 ⭐️</button>
@@ -140,6 +141,9 @@
         <button class="topup-btn" onclick="buyStars(500)">500 ⭐️</button>
       </div>
       <div id="topUpStatus" style="font-size:14px;opacity:0.8;margin-bottom:10px"></div>
+      <div class="win-actions" style="margin-bottom:8px">
+        <button class="btn-gold" onclick="goToChannel()" style="background:#4da6ff">📢 Канал з промокодом</button>
+      </div>
       <button class="btn-cancel" onclick="closeTopUp()">Скасувати</button>
     </div>
   </div>
@@ -186,23 +190,6 @@
         <button class="btn-gold" onclick="openReferral()" style="background:#4da6ff">🔄 Оновити</button>
         <button class="btn-cancel" onclick="closeReferral()" style="margin-top:0">Закрити</button>
       </div>
-    </div>
-  </div>
-
-  <div id="promoOverlay" class="overlay hidden">
-    <div class="win-card" style="max-width: 380px">
-      <div class="win-title">🎟️ Промокод</div>
-      <div class="win-price" id="promoInfo">Завантаження...</div>
-      <input id="promoInput" class="promo-input" type="text" placeholder="ВВЕДИ КОД" maxlength="30" autocomplete="off" />
-      <div id="promoStatus" style="font-size:14px;min-height:20px;margin-bottom:10px"></div>
-      <div class="win-actions" style="margin-bottom:8px">
-        <button class="btn-keep" id="promoActivateBtn" onclick="activatePromo()">Активувати</button>
-      </div>
-      <div class="win-actions" style="margin-bottom:8px">
-        <button class="btn-gold" onclick="goToChannel()" style="background:#4da6ff">📢 Перейти в канал</button>
-        <button class="btn-gold" onclick="openPromo()">🔄 Оновити</button>
-      </div>
-      <button class="btn-cancel" onclick="closePromo()">Закрити</button>
     </div>
   </div>
 
@@ -291,18 +278,6 @@
       } catch (e) {}
     }
 
-    function findGiftForPrize(prize) {
-      if (!availableGifts.length) return null;
-      let g = availableGifts.find(x => x.sticker && x.sticker.emoji === prize.emoji);
-      if (g) return g;
-      if (prize.label === "Серце") {
-        g = availableGifts.find(x => x.sticker && (x.sticker.emoji === "💝" || x.sticker.emoji === "💗"));
-        if (g) return g;
-      }
-      g = availableGifts.find(x => x.star_count === prize.price);
-      return g || null;
-    }
-
     function selectMode(selected) {
       mode = selected;
       if (mode === "demo") {
@@ -325,22 +300,44 @@
       buildStrip();
     }
 
-    function openTopUp() { document.getElementById("topUpStatus").innerText = ""; document.getElementById("topUpOverlay").classList.remove("hidden"); }
+    function openTopUp() {
+      document.getElementById("topUpStatus").innerText = "";
+      var pi = document.getElementById("topupPromoInput");
+      if (pi) pi.value = "";
+      document.getElementById("topUpOverlay").classList.remove("hidden");
+    }
     function closeTopUp() { document.getElementById("topUpOverlay").classList.add("hidden"); }
+
+    function goToChannel() {
+      try {
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(channelUrl);
+        else window.open(channelUrl, "_blank");
+      } catch (e) { window.open(channelUrl, "_blank"); }
+    }
 
     async function buyStars(amount) {
       var statusEl = document.getElementById("topUpStatus");
       if (!tgInitData) { statusEl.innerText = "Помилка: відкрийте через Telegram"; return; }
+      var promoInput = document.getElementById("topupPromoInput");
+      var promoCode = promoInput ? (promoInput.value || "").trim().toUpperCase() : "";
       statusEl.innerText = "Створення рахунку...";
       try {
-        var data = await xhrRequest("POST", "/create-invoice", { amount: amount });
+        var body = { amount: amount };
+        if (promoCode) body.promoCode = promoCode;
+        var data = await xhrRequest("POST", "/create-invoice", body);
         if (!data.ok || !data.link) { statusEl.innerText = "Помилка: " + (data.error || "невідомо"); return; }
-        statusEl.innerText = "Відкриття оплати...";
+        var bp = data.bonusPercent || 0;
+        statusEl.innerText = bp > 0 ? "Відкриття оплати (+" + bp + "% бонус)..." : "Відкриття оплати...";
         if (tg && tg.openInvoice) {
           tg.openInvoice(data.link, function(status) {
             if (status === "paid") {
               closeTopUp();
-              alert("Оплата успішна! Баланс оновлюється...");
+              if (bp > 0) {
+                var bonus = Math.round(amount * bp / 100);
+                alert("✅ Оплата успішна!\n\n💳 Сплачено: " + amount + " ⭐️\n🎁 Бонус: +" + bonus + " ⭐️ (+" + bp + "%)\n\n💰 Разом: " + (amount + bonus) + " ⭐️");
+              } else {
+                alert("✅ Оплата успішна!\n💰 Нараховано: " + amount + " ⭐️");
+              }
               setTimeout(loadBalanceFromServer, 1500);
             } else if (status === "cancelled") { statusEl.innerText = "Оплату скасовано"; }
             else { statusEl.innerText = "Статус: " + status; }
@@ -356,7 +353,6 @@
       return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
     }
 
-    // --- ЗАВДАННЯ ---
     function renderTaskUI() {
       var progEl = document.getElementById("taskProgress");
       var statusEl = document.getElementById("taskStatus");
@@ -420,7 +416,6 @@
       } catch (e) { alert("Помилка: " + e.message); } finally { btn.disabled = false; }
     }
 
-    // --- ЛІДЕРБОРД ---
     async function loadLeaderboard() {
       var list = document.getElementById("lbList");
       list.innerHTML = "<div style='text-align:center;opacity:0.7'>Завантаження...</div>";
@@ -458,7 +453,6 @@
       document.getElementById("leaderboardOverlay").classList.add("hidden");
     }
 
-    // --- РЕФЕРАЛКА ---
     async function openReferral() {
       if (mode === "demo") { alert("Доступно лише у Звичайному режимі"); return; }
       if (!tgUserId) { alert("Відкрийте через Telegram"); return; }
@@ -518,73 +512,6 @@
       }
     }
 
-    // --- ПРОМОКОДИ ---
-    async function openPromo() {
-      if (mode === "demo") { alert("Доступно лише у Звичайному режимі"); return; }
-      if (!tgUserId) { alert("Відкрийте через Telegram"); return; }
-      document.getElementById("promoOverlay").classList.remove("hidden");
-      document.getElementById("promoStatus").innerText = "";
-      document.getElementById("promoInfo").innerText = "Завантаження...";
-      try {
-        var d = await xhrRequest("GET", "/promo-stats/" + tgUserId);
-        if (d.ok) {
-          if (d.channelUrl) channelUrl = d.channelUrl;
-          if (!d.hasPromoToday) {
-            document.getElementById("promoInfo").innerText = "Сьогоднішній промокод ще не опубліковано. Шукай його о 12:00 у каналі @rodon_official!";
-          } else if (d.hasActivatedToday) {
-            document.getElementById("promoInfo").innerText = "Ти вже активував сьогоднішній код ✅ Приходь завтра!";
-          } else if (d.remaining <= 0) {
-            document.getElementById("promoInfo").innerText = "Ліміт активацій на сьогодні вичерпано (0/" + d.maxActivations + "). Спробуй завтра!";
-          } else {
-            document.getElementById("promoInfo").innerText =
-              "Код дня шукай у каналі @rodon_official. Нагорода: " + d.reward + " ⭐️. Залишилось активацій: " + d.remaining + "/" + d.maxActivations;
-          }
-        } else {
-          document.getElementById("promoInfo").innerText = "Помилка: " + (d.error || "невідомо");
-        }
-      } catch (e) {
-        document.getElementById("promoInfo").innerText = "Помилка: " + e.message;
-      }
-    }
-    function closePromo() { document.getElementById("promoOverlay").classList.add("hidden"); }
-
-    function goToChannel() {
-      try {
-        if (tg && tg.openTelegramLink) tg.openTelegramLink(channelUrl);
-        else window.open(channelUrl, "_blank");
-      } catch (e) { window.open(channelUrl, "_blank"); }
-    }
-
-    async function activatePromo() {
-      if (mode === "demo") { alert("Доступно лише у Звичайному режимі"); return; }
-      if (!tgUserId) { alert("Відкрийте через Telegram"); return; }
-      var input = document.getElementById("promoInput");
-      var status = document.getElementById("promoStatus");
-      var code = (input.value || "").trim().toUpperCase();
-      if (!code) { status.innerText = "Введи код"; return; }
-      var btn = document.getElementById("promoActivateBtn");
-      btn.disabled = true;
-      status.innerText = "Перевірка...";
-      try {
-        var d = await xhrRequest("POST", "/activate-promo", { code: code });
-        if (d.ok) {
-          status.innerText = "✅ Нараховано " + d.reward + " ⭐️! Залишилось активацій: " + d.remaining;
-          if (d.balance !== undefined) { balance = d.balance; updateBalance(); }
-          input.value = "";
-        } else if (d.needSubscribe) {
-          status.innerText = d.error || "Спочатку підпишись на канал!";
-          if (d.channelUrl) channelUrl = d.channelUrl;
-        } else {
-          status.innerText = d.error || "Помилка активації";
-        }
-      } catch (e) {
-        status.innerText = "Помилка: " + e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // --- РУЛЕТКА ---
     function getRealPrizeLocal() {
       const r = Math.random() * 100; let acc = 0;
       for (const p of prizes) { acc += p.normChance; if (r <= acc) return p; }
