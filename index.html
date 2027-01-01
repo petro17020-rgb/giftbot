@@ -147,7 +147,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
       <div class="e">🎰</div><div class="t" data-t="game_roulette">Рулетка подарунків</div><div class="h" data-t="game_roulette_h">40 ⭐️</div>
     </div>
     <div class="gc gc-stars" onclick="openGame('stars')">
-      <div class="e">⭐</div><div class="t" data-t="game_stars">Рулетка зірок</div><div class="h" data-t="game_stars_h">20 ⭐️</div>
+      <div class="e">⭐</div><div class="t" data-t="game_stars">Рулетка зірок</div><div class="h" data-t="game_stars_h">30 ⭐️</div>
     </div>
     <div class="gc gc-mines" onclick="openGame('mines')">
       <div class="e">💣</div><div class="t" data-t="game_mines">Міни</div><div class="h" data-t="game_mines_h">до 12x</div>
@@ -199,7 +199,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 <div id="starsScreen" class="hidden">
   <button class="btn-back" onclick="backToMenu()">←</button>
   <div class="game-title">⭐ <span data-t="game_stars">Рулетка зірок</span></div>
-  <div class="game-desc" data-t="stars_desc">Крути за 20 ⭐️ · вигравай зірки</div>
+  <div class="game-desc" data-t="stars_desc">Крути за 30 ⭐️ · вигравай зірки</div>
   <div class="roulette-container">
     <div class="roulette-pointer"></div>
     <div class="roulette-strip" id="stripStars"></div>
@@ -209,7 +209,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div class="chance-item">25⭐ 22%</div><div class="chance-item">50⭐ 6%</div>
     <div class="chance-item">100⭐ 2%</div>
   </div>
-  <button class="primary-btn" id="spinStarBtn" onclick="spinStars()" data-t="spin_btn_stars">Крутити за 20 ⭐️</button>
+  <button class="primary-btn" id="spinStarBtn" onclick="spinStars()" data-t="spin_btn_stars">Крутити за 30 ⭐️</button>
   <div id="resultStars"></div>
 </div>
 
@@ -401,7 +401,7 @@ const I18N = {
     age_q: "Тобі вже 18?", age_warn: "Гра містить випадкові призи та реальні Telegram Stars.", age_yes: "Так, мені 18+",
     menu_sub: "Новорічний марафон",
     game_roulette: "Рулетка подарунків", game_roulette_h: "40 ⭐️",
-    game_stars: "Рулетка зірок", game_stars_h: "20 ⭐️",
+    game_stars: "Рулетка зірок", game_stars_h: "30 ⭐️",
     game_mines: "Міни", game_mines_h: "до 12x",
     game_slots: "777", game_slots_h: "до 100x",
     game_plinko: "Плінко", game_plinko_h: "до 5x",
@@ -409,8 +409,8 @@ const I18N = {
     btn_bonus: "Бонус", btn_premium: "Premium", btn_raffles: "Розыгрыш",
     btn_tasks: "Завдання", btn_leaders: "Лідери", btn_friends: "Друзі", btn_profile: "Профіль",
     roulette_desc: "Крути за 40 ⭐️ · виграй призи",
-    stars_desc: "Крути за 20 ⭐️ · вигравай зірки",
-    spin_btn: "Крутити за 40 ⭐️", spin_btn_stars: "Крутити за 20 ⭐️", spin_btn_small: "Крутити",
+    stars_desc: "Крути за 30 ⭐️ · вигравай зірки",
+    spin_btn: "Крутити за 40 ⭐️", spin_btn_stars: "Крутити за 30 ⭐️", spin_btn_small: "Крутити",
     mines_desc: "Відкривай клітинки та забирай виграш",
     mines_start: "Почати", mines_bet: "Ставка", mines_mult: "Множник", mines_win: "Виграш", mines_cashout: "Забрати",
     slots_desc: "Три однакові = виграш · три 7️⃣ = 100x",
@@ -437,7 +437,7 @@ const I18N = {
     age_q: "Тебе уже 18?", age_warn: "Игра содержит случайные призы и реальные Telegram Stars.", age_yes: "Да, мне 18+",
     menu_sub: "Новогодний марафон",
     game_roulette: "Рулетка подарков", game_roulette_h: "40 ⭐️",
-    game_stars: "Рулетка звёзд", game_stars_h: "20 ⭐️",
+    game_stars: "Рулетка звёзд", game_stars_h: "30 ⭐️",
     game_mines: "Мины", game_mines_h: "до 12x",
     game_slots: "777", game_slots_h: "до 100x",
     game_plinko: "Плинко", game_plinko_h: "до 5x",
@@ -445,8 +445,8 @@ const I18N = {
     btn_bonus: "Бонус", btn_premium: "Premium", btn_raffles: "Розыгрыш",
     btn_tasks: "Задания", btn_leaders: "Лидеры", btn_friends: "Друзья", btn_profile: "Профиль",
     roulette_desc: "Крути за 40 ⭐️ · выиграй призы",
-    stars_desc: "Крути за 20 ⭐️ · выигрывай звёзды",
-    spin_btn: "Крутить за 40 ⭐️", spin_btn_stars: "Крутить за 20 ⭐️", spin_btn_small: "Крутить",
+    stars_desc: "Крути за 30 ⭐️ · выигрывай звёзды",
+    spin_btn: "Крутить за 40 ⭐️", spin_btn_stars: "Крутить за 30 ⭐️", spin_btn_small: "Крутить",
     mines_desc: "Открывай клетки и забирай выигрыш",
     mines_start: "Начать", mines_bet: "Ставка", mines_mult: "Множитель", mines_win: "Выигрыш", mines_cashout: "Забрать",
     slots_desc: "Три одинаковых = выигрыш · три 7️⃣ = 100x",
@@ -473,7 +473,7 @@ const I18N = {
     age_q: "Are you 18+?", age_warn: "Game contains random prizes and real Telegram Stars.", age_yes: "Yes, I'm 18+",
     menu_sub: "New Year marathon",
     game_roulette: "Gift roulette", game_roulette_h: "40 ⭐️",
-    game_stars: "Stars roulette", game_stars_h: "20 ⭐️",
+    game_stars: "Stars roulette", game_stars_h: "30 ⭐️",
     game_mines: "Mines", game_mines_h: "up to 12x",
     game_slots: "777", game_slots_h: "up to 100x",
     game_plinko: "Plinko", game_plinko_h: "up to 5x",
@@ -481,8 +481,8 @@ const I18N = {
     btn_bonus: "Bonus", btn_premium: "Premium", btn_raffles: "Raffle",
     btn_tasks: "Tasks", btn_leaders: "Leaders", btn_friends: "Friends", btn_profile: "Profile",
     roulette_desc: "Spin for 40 ⭐️ · win prizes",
-    stars_desc: "Spin for 20 ⭐️ · win stars",
-    spin_btn: "Spin for 40 ⭐️", spin_btn_stars: "Spin for 20 ⭐️", spin_btn_small: "Spin",
+    stars_desc: "Spin for 30 ⭐️ · win stars",
+    spin_btn: "Spin for 40 ⭐️", spin_btn_stars: "Spin for 30 ⭐️", spin_btn_small: "Spin",
     mines_desc: "Open cells and cash out",
     mines_start: "Start", mines_bet: "Bet", mines_mult: "Multiplier", mines_win: "Win", mines_cashout: "Cash out",
     slots_desc: "Three same = win · three 7️⃣ = 100x",
