@@ -186,11 +186,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div class="roulette-strip" id="stripGifts"></div>
   </div>
   <div class="chances">
-    <div class="chance-item">💗15⭐</div><div class="chance-item">🌹25⭐</div>
-    <div class="chance-item">🎂50⭐</div><div class="chance-item">💐50⭐</div>
-    <div class="chance-item">🚀50⭐</div><div class="chance-item">🏆100⭐</div>
-    <div class="chance-item">💎100⭐</div><div class="chance-item">💍100⭐</div>
+    <div class="chance-item">💝15⭐</div>
+    <div class="chance-item">🎁25⭐</div>
+    <div class="chance-item">🌹25⭐</div>
+    <div class="chance-item">🎂50⭐</div>
+    <div class="chance-item">💐50⭐</div>
+    <div class="chance-item">🚀50⭐</div>
+    <div class="chance-item">🍾50⭐</div>
     <div class="chance-item">🧸50⭐</div>
+    <div class="chance-item">🏆100⭐</div>
+    <div class="chance-item">💎100⭐</div>
+    <div class="chance-item">💍100⭐</div>
   </div>
   <button class="primary-btn" id="spinGiftBtn" onclick="spinGifts()" data-t="spin_btn">Крутити за 40 ⭐️</button>
   <div id="result"></div>
@@ -593,9 +599,17 @@ function openGame(name){
 function backToMenu(){showScreen("menuScreen");loadProfile();}
 
 const GIFT_PRIZES = [
-  {e:"💗",l:"Серце",p:15},{e:"🌹",l:"Роза",p:25},{e:"🎂",l:"Торт",p:50},
-  {e:"💐",l:"Букет",p:50},{e:"🚀",l:"Ракета",p:50},{e:"🏆",l:"Кубок",p:100},
-  {e:"💎",l:"Алмаз",p:100},{e:"💍",l:"Кільце",p:100},{e:"🧸",l:"Ведмідь",p:50}
+  {e:"💝",l:"Серце",p:15},
+  {e:"🎁",l:"Подарунок",p:25},
+  {e:"🌹",l:"Роза",p:25},
+  {e:"🎂",l:"Торт",p:50},
+  {e:"💐",l:"Букет",p:50},
+  {e:"🚀",l:"Ракета",p:50},
+  {e:"🍾",l:"Шампанське",p:50},
+  {e:"🧸",l:"Ведмідь",p:50},
+  {e:"🏆",l:"Кубок",p:100},
+  {e:"💎",l:"Алмаз",p:100},
+  {e:"💍",l:"Кільце",p:100}
 ];
 const STAR_PRIZES = [
   {e:"⭐",l:"10",p:10},{e:"⭐",l:"15",p:15},{e:"⭐",l:"25",p:25},
@@ -630,9 +644,13 @@ async function spinGifts() {
     strip.style.transition = "transform 5s cubic-bezier(0.15,0.95,0.25,1)";
     strip.style.transform = `translateX(-${50*itemW - co}px)`;
     setTimeout(() => {
-      if (d.type === "bear" && d.bearSent) showWin(w.emoji, "🧸", "Ведмідь у чаті!");
-      else if (d.type === "bear") showWin("⭐️", "+50 ⭐️", "Ведмідь тимчасово недоступний — 50⭐ компенсація");
-      else showWin(w.emoji, "+" + w.price + " ⭐️", w.label);
+      if (d.type === "gift" && d.giftSent) {
+        showWin(w.emoji, "🎁 " + w.label, "Подарунок уже в твоєму чаті!");
+      } else if (d.type === "stars_fallback") {
+        showWin("⭐️", "+" + w.price + " ⭐️", w.label + " тимчасово недоступний — компенсація зірками");
+      } else {
+        showWin(w.emoji, "+" + w.price + " ⭐️", w.label);
+      }
       btn.disabled = false;
     }, 5200);
   } catch (e) { alert("Error: " + e.message); btn.disabled = false; }
